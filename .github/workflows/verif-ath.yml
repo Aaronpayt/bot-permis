@@ -40,7 +40,6 @@ jobs:
           GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
           GMAIL_MDP_APP: ${{ secrets.GMAIL_MDP_APP }}
           DATE_LIMITE_ATH: ${{ vars.DATE_LIMITE_ATH || '2026-12-06' }}  # avant le 6/12 = samedi 5/12 seulement (aujourd'hui est complet)
-          MAIL_TEST: "1"  # TEMPORAIRE : mail de test
 
       # Sauvegarde la liste pour le prochain run
       - name: Sauver les créneaux signalés
