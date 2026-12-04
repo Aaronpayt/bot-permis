@@ -39,6 +39,9 @@ jobs:
         env:
           GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
           GMAIL_MDP_APP: ${{ secrets.GMAIL_MDP_APP }}
+          PUSHOVER_USER: ${{ secrets.PUSHOVER_USER }}
+          PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
+          ALARME_TEST: ${{ vars.ALARME_TEST }}
           DATE_LIMITE_ATH: ${{ vars.DATE_LIMITE_ATH || '2026-12-06' }}  # avant le 6/12 = samedi 5/12 seulement (aujourd'hui est complet)
 
       # Sauvegarde la liste pour le prochain run

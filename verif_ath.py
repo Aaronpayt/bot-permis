@@ -12,6 +12,7 @@ import json
 import smtplib
 import datetime
 import urllib.request
+import urllib.parse
 from email.mime.text import MIMEText
 
 # --- Config (vient des Secrets / variables GitHub, les mêmes que le bot AIBV) ---
@@ -119,6 +120,29 @@ def envoyer_mail(creneaux):
         s.send_message(msg)
 
 
+def alarme(titre, texte):
+    # Alarme Pushover "urgence" : sonne même en silencieux / ne pas déranger
+    # (alertes critiques iPhone) et se répète toutes les 30 s jusqu'à ce que
+    # tu appuies sur "Acknowledge" (pendant 1 h max).
+    # Ne fait rien si les secrets PUSHOVER_* ne sont pas configurés.
+    user = os.environ.get("PUSHOVER_USER")
+    token = os.environ.get("PUSHOVER_TOKEN")
+    if not (user and token):
+        return
+    data = urllib.parse.urlencode({
+        "token": token, "user": user,
+        "title": titre, "message": texte,
+        "priority": 2, "retry": 30, "expire": 3600,
+        "sound": "persistent",
+        "url": URL_RDV, "url_title": "Réserver",
+    }).encode()
+    try:
+        with urllib.request.urlopen("https://api.pushover.net/1/messages.json", data, timeout=30) as r:
+            print("Alarme envoyée :", r.status)
+    except Exception as e:
+        print(f"ERREUR alarme Pushover : {e}")
+
+
 def mail_test():
     # Mail de test : vérifie que l'envoi Gmail marche (variable MAIL_TEST=1)
     msg = MIMEText(
@@ -139,6 +163,8 @@ def mail_test():
 def main():
     if os.environ.get("MAIL_TEST") == "1":
         mail_test()
+    if os.environ.get("ALARME_TEST") == "1":
+        alarme("TEST - Bot RDV permis Ath", "Ceci est un test : l'alarme marche.")
 
     resultats = []  # (date, heure)
     erreurs = 0
@@ -164,6 +190,12 @@ def main():
     nouveaux = [r for r in resultats if f"{r[0].isoformat()}|{r[1]}" not in deja]
 
     if nouveaux:
+        premier = min(nouveaux)
+        alarme(
+            "RDV permis Ath libre !",
+            f"{JOURS_FR[premier[0].weekday()]} {premier[0].strftime('%d/%m')} à {premier[1]}"
+            f" ({len(nouveaux)} créneau(x)). Réserve vite !",
+        )
         envoyer_mail(nouveaux)
         print(f"Mail envoyé ! ({len(nouveaux)} nouveaux créneaux)")
     elif resultats:
