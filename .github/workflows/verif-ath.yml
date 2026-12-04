@@ -1,0 +1,45 @@
+name: Verif RDV permis Ath
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # toutes les 5 minutes (minimum GitHub)
+  workflow_dispatch:          # bouton pour lancer à la main
+
+# Jamais deux vérifications en même temps
+concurrency:
+  group: verif-ath
+  cancel-in-progress: false
+
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Récupère la liste des créneaux déjà envoyés par mail
+      - name: Charger les créneaux déjà signalés
+        uses: actions/cache/restore@v4
+        with:
+          path: deja_envoye_ath.txt
+          key: deja-envoye-ath-${{ github.run_id }}
+          restore-keys: deja-envoye-ath-
+
+      - name: Vérifier les créneaux
+        run: python verif_ath.py
+        env:
+          GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
+          GMAIL_MDP_APP: ${{ secrets.GMAIL_MDP_APP }}
+          DATE_LIMITE_ATH: ${{ vars.DATE_LIMITE_ATH }}
+
+      # Sauvegarde la liste pour le prochain run
+      - name: Sauver les créneaux signalés
+        if: always() && hashFiles('deja_envoye_ath.txt') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: deja_envoye_ath.txt
+          key: deja-envoye-ath-${{ github.run_id }}
