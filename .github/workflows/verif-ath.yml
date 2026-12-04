@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"   # toutes les 5 minutes (minimum GitHub)
   workflow_dispatch:          # bouton pour lancer à la main
+  push:                       # se lance aussi dès qu'on modifie le bot
+    branches: [main]
+    paths:
+      - verif_ath.py
+      - .github/workflows/verif-ath.yml
 
 # Jamais deux vérifications en même temps
 concurrency:
