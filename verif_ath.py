@@ -119,7 +119,27 @@ def envoyer_mail(creneaux):
         s.send_message(msg)
 
 
+def mail_test():
+    # Mail de test : vérifie que l'envoi Gmail marche (variable MAIL_TEST=1)
+    msg = MIMEText(
+        "Ceci est un mail de TEST du bot RDV permis Ath.\n"
+        "Si tu le reçois, l'envoi marche : tu seras prévenu dès qu'un créneau se libère.\n\n"
+        "Lien de réservation : " + URL_RDV,
+        "plain", "utf-8",
+    )
+    msg["Subject"] = "TEST - Bot RDV permis Ath"
+    msg["From"] = GMAIL
+    msg["To"] = GMAIL
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
+        s.login(GMAIL, GMAIL_MDP)
+        s.send_message(msg)
+    print("Mail de test envoyé !")
+
+
 def main():
+    if os.environ.get("MAIL_TEST") == "1":
+        mail_test()
+
     resultats = []  # (date, heure)
     erreurs = 0
     total = 0
